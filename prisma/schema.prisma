@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  username     String      @unique
+  displayName  String
+  email        String      @unique
+  passwordHash String
+  role         String      @default("PUBLISHER") // PUBLISHER | ADMIN
+  createdAt    DateTime    @default(now())
+  tokens       ApiToken[]
+  extensions   Extension[]
+}
+
+model ApiToken {
+  id          String    @id @default(cuid())
+  name        String
+  tokenPrefix String
+  tokenHash   String    @unique
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Extension {
+  id            String             @id // Format: <publisher>.<name>
+  name          String
+  displayName   String
+  description   String
+  category      String             @default("Tools")
+  tags          String             @default("[]") // JSON array of strings
+  repository    String?
+  homepage      String?
+  license       String             @default("MIT")
+  icon          String?
+  latestVersion String             // Latest APPROVED version (or initial version if pending)
+  status        String             @default("PENDING_REVIEW") // PENDING_REVIEW | APPROVED | REJECTED
+  reviewNotes   String?
+  downloads     Int                @default(0)
+  verified      Boolean            @default(false)
+  publisherId   String
+  publisher     User               @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  versions      ExtensionVersion[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+model ExtensionVersion {
+  id             String    @id @default(cuid())
+  extensionId    String
+  extension      Extension @relation(fields: [extensionId], references: [id], onDelete: Cascade)
+  version        String
+  engineVersion  String    @default(">=0.1.0")
+  main           String    @default("index.js")
+  manifestJson   String
+  readme         String    @default("")
+  changelog      String    @default("")
+  permissions    String    @default("[]") // JSON array
+  contributes    String    @default("{}") // JSON object
+  packagePath    String
+  packageSize    Int
+  sha256         String
+  status         String    @default("PENDING_REVIEW") // PENDING_REVIEW | APPROVED | REJECTED
+  riskLevel      String    @default("LOW") // LOW | MEDIUM | HIGH
+  riskScore      Int       @default(0)
+  securityReport String    @default("[]") // JSON array of SecurityFinding
+  reviewNotes    String?
+  reviewedAt     DateTime?
+  reviewedBy     String?
+  downloads      Int       @default(0)
+  createdAt      DateTime  @default(now())
+
+  @@unique([extensionId, version])
+}
