@@ -1,0 +1,32 @@
+{
+  "name": "todo-highlighter",
+  "displayName": "TODO & FIXME Scanner",
+  "version": "1.0.0",
+  "description": "Scans the active PulsoEditor file for TODO and FIXME comments and reports their line numbers.",
+  "main": "index.js",
+  "engines": {
+    "pulso": ">=0.1.0"
+  },
+  "category": "Productivity",
+  "tags": ["todo", "fixme", "scanner", "comments"],
+  "license": "MIT",
+  "icon": "📝",
+  "activationEvents": ["*"],
+  "permissions": ["editor:read", "commands:register", "statusbar:write"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "todo-highlighter.scan",
+        "title": "TODO Scanner: Scan Active File",
+        "keybinding": "Ctrl+Shift+T"
+      }
+    ],
+    "statusBar": [
+      {
+        "id": "todo-highlighter.badge",
+        "alignment": "left",
+        "text": "0 TODOs"
+      }
+    ]
+  }
+}

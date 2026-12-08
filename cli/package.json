@@ -1,0 +1,9 @@
+{
+  "name": "@pulso/cli",
+  "version": "1.0.0",
+  "description": "CLI to scaffold, package, and publish extensions to the PulsoEditor Registry",
+  "type": "module",
+  "bin": {
+    "pulso": "./bin/pulso.mjs"
+  }
+}
